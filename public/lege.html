@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lege – Oppsummeringer</title>
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f4f7fb; padding: 20px; }
+    h2 { color: #1b3b6f; }
+    table { width: 100%; border-collapse: collapse; background: white; }
+    th, td { padding: 10px; border-bottom: 1px solid #ccc; }
+    th { background: #e1edff; }
+    tr:hover { background: #f1f5ff; }
+    #login { display: flex; flex-direction: column; align-items: center; }
+    input { padding: 8px; border: 1px solid #ccc; border-radius: 8px; }
+    button { margin-top: 10px; padding: 8px 15px; border-radius: 8px; background-color: #1b3b6f; color: white; border: none; }
+  </style>
+</head>
+<body>
+  <div id="login">
+    <h2>Legeinnlogging</h2>
+    <input id="password" type="password" placeholder="Passord" />
+    <button onclick="login()">Logg inn</button>
+    <p id="msg"></p>
+  </div>
+
+  <div id="content" style="display:none;">
+    <h2>Pasientoppsummeringer</h2>
+    <table>
+      <thead><tr><th>Tidspunkt</th><th>Oppsummering</th><th>Last ned PDF</th></tr></thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+
+  <script>
+    async function login() {
+      const password = document.getElementById("password").value;
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({password})
+      });
+      const data = await res.json();
+      if (data.success) {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("content").style.display = "block";
+        loadData();
+      } else {
+        document.getElementById("msg").textContent = "Feil passord.";
+      }
+    }
+
+    async function loadData() {
+      const res = await fetch("/api/data");
+      const all = await res.json();
+      const body = document.getElementById("table-body");
+      body.innerHTML = "";
+      all.forEach((item, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${item.time}</td><td>${item.summary}</td><td><a href='/api/pdf/${i}' target='_blank'>Last ned</a></td>`;
+        body.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>
